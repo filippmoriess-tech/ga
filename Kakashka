@@ -1,0 +1,110 @@
+// App.js
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, TouchableOpacity, Text, Dimensions } from 'react-native';
+import { GameEngine } from 'react-native-game-engine';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+const { width, height } = Dimensions.get('window');
+
+const StandoffGame = () => {
+  const [gameEngine, setGameEngine] = useState(null);
+  const [score, setScore] = useState(0);
+  const [gameState, setGameState] = useState('menu'); // menu, playing, shop, training
+  
+  const entities = {
+    player: { position: [width/2, height/2], health: 100, ammo: 30, renderer: Player },
+    enemies: [
+      { position: [100, 100], health: 100, renderer: Enemy },
+      { position: [width-100, 100], health: 100, renderer: Enemy }
+    ],
+    bullets: []
+  };
+
+  const updateHandler = (entities, { touches, time }) => {
+    if (gameState !== 'playing') return entities;
+    
+    // Обновление игровой логики
+    touches.forEach(touch => {
+      // Обработка сенсорного ввода
+    });
+    
+    return entities;
+  };
+
+  const onEvent = (e) => {
+    if (e.type === 'game-over') {
+      setGameState('menu');
+    }
+  };
+
+  if (gameState === 'menu') {
+    return (
+      <View style={styles.menuContainer}>
+        <Text style={styles.title}>STANDOFF 2D</Text>
+        <TouchableOpacity style={styles.button} onPress={() => setGameState('playing')}>
+          <Text style={styles.buttonText}>Start Game</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => setGameState('training')}>
+          <Text style={styles.buttonText}>Training Mode</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button}>
+          <Text style={styles.buttonText}>Multiplayer</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  return (
+    <GestureHandlerRootView style={styles.container}>
+      <GameEngine
+        ref={(ref) => setGameEngine(ref)}
+        style={styles.gameContainer}
+        systems={[updateHandler]}
+        entities={entities}
+        onEvent={onEvent}
+        running={gameState === 'playing'}
+      />
+      
+      <View style={styles.controls}>
+        <TouchableOpacity style={styles.controlButton} onPress={() => {}}>
+          <Text>←</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.controlButton} onPress={() => {}}>
+          <Text>↑</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.controlButton} onPress={() => {}}>
+          <Text>↓</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.controlButton} onPress={() => {}}>
+          <Text>→</Text>
+        </TouchableOpacity>
+      </View>
+      
+      <TouchableOpacity style={styles.fireButton} onPress={() => {}}>
+        <Text style={styles.fireText}>FIRE</Text>
+      </TouchableOpacity>
+      
+      {gameState === 'shop' && (
+        <View style={styles.shopModal}>
+          <Text style={styles.shopTitle}>WEAPON SHOP</Text>
+          {/* Список оружия */}
+        </View>
+      )}
+    </GestureHandlerRootView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#282828' },
+  menuContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  title: { fontSize: 48, color: 'white', marginBottom: 50 },
+  button: { backgroundColor: '#4a4a4a', padding: 20, margin: 10, borderRadius: 10 },
+  buttonText: { color: 'white', fontSize: 24 },
+  controls: { position: 'absolute', bottom: 20, left: 20, flexDirection: 'row' },
+  controlButton: { backgroundColor: 'rgba(255,255,255,0.3)', padding: 20, margin: 5, borderRadius: 40 },
+  fireButton: { position: 'absolute', bottom: 20, right: 20, backgroundColor: 'red', padding: 30, borderRadius: 40 },
+  fireText: { color: 'white', fontWeight: 'bold' },
+  shopModal: { position: 'absolute', top: 50, left: 20, right: 20, backgroundColor: 'rgba(30,30,40,0.95)', padding: 20, borderRadius: 10 }
+});
+
+export default StandoffGame;
